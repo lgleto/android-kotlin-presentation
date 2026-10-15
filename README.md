@@ -23,6 +23,8 @@ scoop install marp
 ```
 ### Build
 
+Source decks: `KOTLIN_ANDROID.MD` (PT) and `KOTLIN_ANDROID_EN.MD` (EN). Same flags work for either file.
+
 - HTML
 ```bash
  marp --template bespoke KOTLIN_ANDROID.MD
@@ -40,6 +42,11 @@ scoop install marp
  marp --pptx KOTLIN_ANDROID.MD
  or
  marp --pptx KOTLIN_ANDROID.MD --theme graph_paper.css --html
+```
+
+English example:
+```bash
+ marp KOTLIN_ANDROID_EN.MD --theme graph_paper.css --html
 ```
 
 ## 🎯 Presentation Content

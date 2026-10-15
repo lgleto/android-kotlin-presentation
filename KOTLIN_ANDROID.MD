@@ -1,6 +1,6 @@
 ---
 marp: true
-title: Android Kotlin Development
+title: Desenvolvimento Android com Kotlin
 paginate: true
 theme: graph_paper
 class: lead
@@ -45,8 +45,8 @@ tel:933823779
 # Aquisição de competências
 
 ```
-Composable |  Funcional  | Lists | Navigation | REST  | Android  | Gameloop	| Firebase |    Clean 
-     UI    | Programming |       |            |  API  |  Room    |       	|          | Architecture
+Composable |  Funcional  | Listas | Navegação | REST  | Android  | Gameloop	| Firebase |    Clean 
+     UI    |             |       |            |  API  |  Room    |       	|          | Architecture
 
      ✅           ✅          ✅        ✅         ✅       ✅          ✅         ✅           ✅  
 ```
@@ -92,26 +92,26 @@ fun main(args: Array<String>) {
 ```
 ---
 
-# Variable declaration
+# Declaração de variáveis
 ```kotlin
 var result : Int
 //Declaração explícita
 var result = 0
 //Declaração implícita
-val a: Int = 1  // immediate assignment
-val b = 2       // `Int` type is inferred
-val c: Int      // Type required when no initializer is provided
-c = 3           // deferred assignment
+val a: Int = 1  // atribuição imediata
+val b = 2       // o tipo `Int` é inferido
+val c: Int      // tipo obrigatório quando não há inicializador
+c = 3           // atribuição diferida
 ```
 ---
 
-# VAR or VAL
+# VAR ou VAL
 var  - declaração de variável
 val  - declaração de uma constante
 
 ---
 
-# Null types
+# Tipos anuláveis
 ```kotlin
 var a : Int? = null
 a = 5
@@ -120,28 +120,28 @@ println(a)
 a = null
 var b = 6
 b = null 
-// compilation error
+// erro de compilação
 ```
 ---
 
-# Null safety
+# Segurança contra null
 ```kotlin
 val b: String? = "Kotlin"
 
 if (b != null && b.length > 0) {
-    print("String of length ${b.length}")
+    print("String de comprimento ${b.length}")
 } else {
-    print("Empty string")
+    print("String vazia")
 }
 
 val a = "Kotlin"
 val b: String? = null
 println(b?.length)
 println(a?.length) 
-// Unnecessary safe call
+// chamada segura desnecessária
 ```
 ---
-# Null safety
+# Segurança contra null
 ```kotlin
 var a : Int? = null
 a = 5
@@ -158,39 +158,39 @@ a = 5
 
 a = null
 print( a!! + 5)
-// Will be raised an exception
+// será lançada uma excepção
 ```
 
 ---
-# Elvis operator
+# Operador Elvis
 
-When you have a nullable reference b, you can say "if b is not null, use it, otherwise use some non-null value”:
+Quando tem uma referência anulável b, pode dizer "se b não for null, usa-o; caso contrário, usa um valor não-nulo":
 
 ```kotlin
 val l: Int = if (b != null) b.length else -1
 ```
 
-Along with the complete if -expression, this can be expressed with the Elvis operator, written ?:
+Em vez da expressão if completa, isto pode exprimir-se com o operador Elvis, escrito ?:
 
 ```kotlin
 val l = b?.length ?: -1
 ```
 
 ---
-# The !! operator
+# O operador !!
 
-The third option is for NPE-lovers: the not-null assertion operator (!!) converts any value to a non-null type and throws an exception if the value is null. You can write b!!, and this will return a non-null value of b (for example, a String in our example) or throw an NPE if b is null:
+A terceira opção é para apreciadores de NPE: o operador de asserção não-nula (!!) converte qualquer valor num tipo não-nulo e lança uma excepção se o valor for null. Pode escrever b!!, e isto devolve um valor não-nulo de b (por exemplo, uma String no nosso exemplo) ou lança um NPE se b for null:
 
 ```kotlin
 val l = b!!.length
 ```
 
-Thus, if you want an NPE, you can have it, but you have to ask for it explicitly, and it does not appear out of the blue.
+Assim, se quiser um NPE, pode tê-lo, mas tem de o pedir explicitamente — não aparece do nada.
 
 ---
-# Safe casts
+# Casts seguros
 
-Regular casts may result into a ClassCastException if the object is not of the target type. Another option is to use safe casts that return null if the attempt was not successful:
+Os casts normais podem resultar numa ClassCastException se o objecto não for do tipo de destino. Outra opção é usar casts seguros, que devolvem null se a tentativa não for bem-sucedida:
 
 ```kotlin
 val aInt: Int? = a as? Int
@@ -199,16 +199,16 @@ val aInt: Int? = a as? Int
 ---
 # Operadores
 ---
-# Assignment Operator
+# Operador de atribuição
 ```kotlin
 val l = 1L + 3 // Long + Int => Long
 val b = 10
 var a = 5
 a = b
-// a is now equal to 10
+// a passa a ser igual a 10
 
 if (a = b) {
-// This is not valid, because x = y does not return a value.
+// Isto não é válido, porque x = y não devolve um valor.
 }
 
 a += 1
@@ -219,69 +219,69 @@ a /= 10
 a ^= 2
 ```
 ---
-# Arithmetic Operators
+# Operadores aritméticos
 ```kotlin
-1 + 2       // equals 3
-5 - 3       // equals 2
-2 * 3       // equals 6
-10.0 / 2.5  // equals 4.0
+1 + 2       // igual a 3
+5 - 3       // igual a 2
+2 * 3       // igual a 6
+10.0 / 2.5  // igual a 4.0
 
-"hello, " + "world"  // equals "hello, world"
+"hello, " + "world"  // igual a "hello, world"
 ```
 
 ---
-# Remainder Operator
+# Operador resto
 ```kotlin
-9 % 4    // equals 1
+9 % 4    // igual a 1
 
 //9 = (4 x 2) + 1
 
--9 % 4   // equals -1
+-9 % 4   // igual a -1
 
 //-9 = (4 x -2) + -1
 ```
 
 ---
 
-# Unary Operator
+# Operador unário
 ```kotlin
 val three = 3
-val minusThree = -three       // minusThree equals -3
-val plusThree = -minusThree   // plusThree equals 3, or "minus minus three"
+val minusThree = -three       // minusThree é igual a -3
+val plusThree = -minusThree   // plusThree é igual a 3, ou "menos menos três"
 
 val minusSix = -6
 
-val alsoMinusSix = +minusSix  // alsoMinusSix equals -6
+val alsoMinusSix = +minusSix  // alsoMinusSix é igual a -6
 
-//Compound Assignment Operators
+// Operadores de atribuição compostos
 var a = 1
 a += 2
-// a is now equal to 3
+// a passa a ser igual a 3
 ```
 
 ---
 
-# Comparison Operators
+# Operadores de comparação
 
 ```kotlin
-1 == 1   // true because 1 is equal to 1
-2 != 1   // true because 2 is not equal to 1
-2 > 1    // true because 2 is greater than 1
-1 < 2    // true because 1 is less than 2
-1 >= 1   // true because 1 is greater than or equal to 1
-2 <= 1   // false because 2 is not less than or equal to 1
+1 == 1   // true porque 1 é igual a 1
+2 != 1   // true porque 2 não é igual a 1
+2 > 1    // true porque 2 é maior do que 1
+1 < 2    // true porque 1 é menor do que 2
+1 >= 1   // true porque 1 é maior ou igual a 1
+2 <= 1   // false porque 2 não é menor ou igual a 1
 
 val name = "world"
 if (name == "world") {
-    print("hello, world")
+    print("olá, mundo")
 } else {
-    print("I'm sorry ${name}, but I don't recognize you")
+    print("Desculpe ${name}, mas não o reconheço")
 }
 ```
 
 ---
 
-# Ternary Conditional Operator
+# Operador condicional ternário
 ```kotlin
 if (question) {
     answer1
@@ -292,52 +292,52 @@ if (question) {
 val contentHeight = 40
 val hasHeader = true
 val rowHeight = contentHeight + (if (hasHeader)  50 else 20)
-// rowHeight is equal to 90
+// rowHeight é igual a 90
 ```
 
 ---
 
-# Range Operators
+# Operadores de intervalo
 ```kotlin
 for (index in 1 .. 5) {
-    print("$index times 5 is ${index * 5}")
+    print("$index vezes 5 é ${index * 5}")
 }
-// 1 times 5 is 5
-// 2 times 5 is 10
-// 3 times 5 is 15
-// 4 times 5 is 20
-// 5 times 5 is 25
+// 1 vezes 5 é 5
+// 2 vezes 5 é 10
+// 3 vezes 5 é 15
+// 4 vezes 5 é 20
+// 5 vezes 5 é 25
 ```
-Range instantiation and range checks:
+Instanciação de intervalos e verificação de pertença:
 ```kotlin
 a..b, x in a..b, x !in a..b
 ```
 
 ---
 
-# Combining Logical Operators
+# Combinação de operadores lógicos
 ```kotlin
 if ((enteredDoorCode && passedRetinaScan) || hasDoorKey || knowsOverridePassword){
-    print("Welcome!")
+    print("Bem-vindo!")
 } else {
-    print("ACCESS DENIED")
+    print("ACESSO NEGADO")
 }
 ```
 
 ---
-# Control Flow
+# Controlo de fluxo
 ---
 
-# For-In Loops
+# Ciclos for-in
 ```kotlin
 for (index in 1..5) {
-    println("${index} times 5 is ${index * 5}")
+    println("${index} vezes 5 é ${index * 5}")
 }
-// 1 times 5 is 5
-// 2 times 5 is 10
-// 3 times 5 is 15
-// 4 times 5 is 20
-// 5 times 5 is 25
+// 1 vezes 5 é 5
+// 2 vezes 5 é 10
+// 3 vezes 5 é 15
+// 4 vezes 5 é 20
+// 5 vezes 5 é 25
 
 val base = 3
 val power = 10
@@ -345,30 +345,30 @@ var answer = 1
 for (i in 1..power) {
     answer *= base
 }
-println("${base} to the power of ${power} is ${answer}")
+println("${base} elevado a ${power} é ${answer}")
 ```
 ---
-# For-In Loops
+# Ciclos for-in
 ```kotlin
 var names = arrayListOf<String>("Anna", "Alex", "Brian", "Jack")
 for (name in names) {
-    println("Hello, ${name}!")
+    println("Olá, ${name}!")
 }
 
-// Hello, Anna!
-// Hello, Alex!
-// Hello, Brian!
-// Hello, Jack!
+// Olá, Anna!
+// Olá, Alex!
+// Olá, Brian!
+// Olá, Jack!
 ```
 ---
-# While Loops
+# Ciclos while
 ```kotlin
 while (condition) {
     statements
 }
 ```
 ---
-# While Loops
+# Ciclos while
 ```kotlin
 val finalSquare = 25
 var board = intArrayOf(finalSquare +1)
@@ -376,17 +376,17 @@ var board = intArrayOf(finalSquare +1)
 var square = 0
 var diceRoll = 0
 while (square < finalSquare) {
-    // roll the dice
+    // lançar o dado
     diceRoll += 1
     if (diceRoll == 7){ diceRoll = 1 }
-    // move by the rolled amount
+    // avançar pelo valor obtido
     square += diceRoll
     if (square < board.count) {
-        // if we're still on the board, move up or down for a snake or a ladder
+        // se ainda estivermos no tabuleiro, subir ou descer por uma cobra ou uma escada
         square += board[square]
     }
 }
-println("Game over!")
+println("Fim do jogo!")
 ```
 ---
 # do-while
@@ -399,17 +399,17 @@ do {
 # when (switch)
 ```kotlin
 when (some_value_to_consider) {
-    value 1 -> respond to value 1
-    value 2,
-    value 3 -> respond to value 2 or 3
-    else -> otherwise, do something else
+    valor 1 -> responder ao valor 1
+    valor 2,
+    valor 3 -> responder ao valor 2 ou 3
+    else -> caso contrário, fazer outra coisa
 }
 
 val someCharacter: Char = 'z'
 when (someCharacter) {
-    'a' -> println("The first letter of the alphabet")
-    'z' -> println("The last letter of the alphabet")
-    else -> print("Some other character")
+    'a' -> println("A primeira letra do alfabeto")
+    'z' -> println("A última letra do alfabeto")
+    else -> print("Outro carácter")
 }
 ```
 ---
@@ -418,13 +418,13 @@ when (someCharacter) {
 val someCharacter: Char = 'a'
 when (someCharacter) {
     'a',
-    'A' -> println("letter of the alphabet")
-    else -> println("not a letter")
+    'A' -> println("letra do alfabeto")
+    else -> println("não é uma letra")
 }
 
 when (x) {
-    0, 1 -> print("x == 0 or x == 1")
-    else -> print("otherwise")
+    0, 1 -> print("x == 0 ou x == 1")
+    else -> print("caso contrário")
 }
 ```
 
@@ -433,10 +433,10 @@ when (x) {
 # when
 ```kotlin
 when (x) {
-    in 1..10 -> print("x is in the range")
-    in validNumbers -> print("x is valid")
-    !in 10..20 -> print("x is outside the range")
-    else -> print("none of the above")
+    in 1..10 -> print("x está no intervalo")
+    in validNumbers -> print("x é válido")
+    !in 10..20 -> print("x está fora do intervalo")
+    else -> print("nenhum dos anteriores")
 }
 ```
 ---
@@ -449,9 +449,9 @@ fun hasPrefix(x: Any) = when(x) {
 }
 
 when {
-    x.isOdd() -> print("x is odd")
-    x.isEven() -> print("y is even")
-    else -> print("x+y is odd")
+    x.isOdd() -> print("x é ímpar")
+    x.isEven() -> print("y é par")
+    else -> print("x+y é ímpar")
 }
 ```
 
@@ -471,7 +471,7 @@ for (character in puzzleInput.toCharArray()) {
 }
 println(puzzleOutput)
 
-// Prints "grtmndsthnklk"
+// Imprime "grtmndsthnklk"
 ```
 ---
 
@@ -489,34 +489,34 @@ for (character in puzzleInput.toCharArray()) {
 }
 println(puzzleOutput)
 
-// Prints "gr"
+// Imprime "gr"
 ```
 
 ---
-# Collection Types
-Arrays, Sets, Maps
+# Tipos de colecções
+Arrays, Sets e Maps
 
 ---
 
 # Arrays
 ```kotlin
 var someInts = arrayListOf<Int>()
-println("someInts is of type [Int] with ${someInts.size} items.")
-// Prints "someInts is of type [Int] with 0 items.
+println("someInts é do tipo [Int] com ${someInts.size} itens.")
+// Imprime "someInts é do tipo [Int] com 0 itens.
 
 someInts.add(3)
-// someInts now contains 1 value of type Int
+// someInts contém agora 1 valor do tipo Int
 // someInts = arrayListOf<Int>()
-// someInts is now an empty array, but is still of type [Int]
+// someInts é agora um array vazio, mas continua a ser do tipo [Int]
 
 var threeDoubles = DoubleArray(3)
-// threeDoubles is of type [Double], and equals [0.0, 0.0, 0.0]
+// threeDoubles é do tipo [Double], e é igual a [0.0, 0.0, 0.0]
 
 var anotherThreeDoubles = DoubleArray(3) { 2.5 }
-// anotherThreeDoubles is of type [Double], and equals [2.5, 2.5, 2.5]
+// anotherThreeDoubles é do tipo [Double], e é igual a [2.5, 2.5, 2.5]
 
 var sixDoubles = threeDoubles + anotherThreeDoubles
-// sixDoubles is inferred as [Double], and equals [0.0, 0.0, 0.0, 2.5, 2.5, 2.5]
+// sixDoubles é inferido como [Double], e é igual a [0.0, 0.0, 0.0, 2.5, 2.5, 2.5]
 
 for ( element in sixDoubles) {
     println(element)
@@ -528,20 +528,20 @@ for ( element in sixDoubles) {
 # Arrays
 ```kotlin
 var shoppingList  = arrayListOf<String>("Eggs", "Milk")
-// shoppingList has been initialized with two initial items
+// shoppingList foi inicializada com dois itens iniciais
 
-print("The shopping list contains ${shoppingList.size} items.")
-// Prints "The shopping list contains 2 items."
+print("A lista de compras contém ${shoppingList.size} itens.")
+// Imprime "A lista de compras contém 2 itens."
 
 if (shoppingList.isEmpty()) {
-    print("The shopping list is empty.")
+    print("A lista de compras está vazia.")
 } else {
-    print("The shopping list is not empty.")
+    print("A lista de compras não está vazia.")
 }
-// Prints "The shopping list is not empty."
+// Imprime "A lista de compras não está vazia."
 
 shoppingList.add("Flour")
-// shoppingList now contains 3 items, and someone is making pancakes
+// shoppingList contém agora 3 itens, e alguém está a fazer panquecas
 ```
 
 ---
@@ -549,30 +549,30 @@ shoppingList.add("Flour")
 # Arrays
 ```kotlin
 var shoppingList  = arrayListOf<String>("Eggs", "Milk")
-// shoppingList has been initialized with two initial items
+// shoppingList foi inicializada com dois itens iniciais
 
-println("The shopping list contains ${shoppingList.size} items.")
-// Prints "The shopping list contains 2 items."
+println("A lista de compras contém ${shoppingList.size} itens.")
+// Imprime "A lista de compras contém 2 itens."
 
 if (shoppingList.isEmpty()) {
-    println("The shopping list is empty.")
+    println("A lista de compras está vazia.")
 } else {
-    println("The shopping list is not empty.")
+    println("A lista de compras não está vazia.")
 }
-// Prints "The shopping list is not empty."
+// Imprime "A lista de compras não está vazia."
 
 shoppingList.add("Flour")
-// shoppingList now contains 3 items, and someone is making pancakes
+// shoppingList contém agora 3 itens, e alguém está a fazer panquecas
 
 shoppingList[0] = "Six eggs"
-// the first item in the list is now equal to "Six eggs" rather than "Eggs"
+// o primeiro item da lista é agora igual a "Six eggs" em vez de "Eggs"
 
 shoppingList.add(0, "Maple Syrup")
 shoppingList.add(0, "Honey")
 
 shoppingList[1] = "Apples"
-// shoppingList now contains 7 items
-// "Maple Syrup" is now the first item in the list
+// shoppingList contém agora 7 itens
+// "Maple Syrup" é agora o primeiro item da lista
 
 for ( product in shoppingList) {
     println(product)
@@ -584,28 +584,28 @@ for ( product in shoppingList) {
 # Sets
 ```kotlin
 var shoppingList  = setOf<String>("Eggs", "Milk")
-// shoppingList has been initialized with two initial items
+// shoppingList foi inicializada com dois itens iniciais
 
-println("The shopping list contains ${shoppingList.size} items.")
-// Prints "The shopping list contains 2 items."
+println("A lista de compras contém ${shoppingList.size} itens.")
+// Imprime "A lista de compras contém 2 itens."
 
 if (shoppingList.isEmpty()) {
-    println("The shopping list is empty.")
+    println("A lista de compras está vazia.")
 } else {
-    println("The shopping list is not empty.")
+    println("A lista de compras não está vazia.")
 }
-// Prints "The shopping list is not empty."
+// Imprime "A lista de compras não está vazia."
 
 shoppingList = shoppingList.plus("Flour")
-// shoppingList now contains 3 items, and someone is making pancakes
+// shoppingList contém agora 3 itens, e alguém está a fazer panquecas
 
 shoppingList = shoppingList.plus("Apples")
 shoppingList = shoppingList.plus( "Maple Syrup")
 shoppingList = shoppingList.plus( "Honey")
 
 shoppingList = shoppingList.plus("Apples")
-// shoppingList now contains 7 items
-// "Maple Syrup" is now the first item in the list
+// shoppingList contém agora 7 itens
+// "Maple Syrup" é agora o primeiro item da lista
 
 for ( product in shoppingList) {
     println(product)
@@ -614,7 +614,7 @@ for ( product in shoppingList) {
 
 ---
 
-# Set Operations
+# Operações sobre Sets
 ```kotlin
 val oddDigits  = setOf(1, 3, 5, 7, 9)
 val evenDigits  = setOf(0, 2, 4, 6, 8)
@@ -690,70 +690,70 @@ println(numbersMap)
 ```
 
 ---
-# Functions
+# Funções
 
 ---
 
-# Functions
+# Funções
 ```kotlin
 fun greet(person: String) : String {
-val greeting = "Hello, " + person + "!"
+val greeting = "Olá, " + person + "!"
     return greeting
 }
 
 println(greet( "Anna"))
-// Prints "Hello, Anna!"
+// Imprime "Olá, Anna!"
 println(greet( "Brian"))
-// Prints "Hello, Brian!"
+// Imprime "Olá, Brian!"
 ```
 
 ---
 
-# Function
-Argument, Labels, and Parameter Names
+# Função
+Argumentos, etiquetas e nomes de parâmetros
 ```kotlin
 fun someFunction(firstParameterName: Int, secondParameterName: Int) {
-    // In the function body, firstParameterName and secondParameterName
-    // refer to the argument values for the first and second parameters.
+    // No corpo da função, firstParameterName e secondParameterName
+    // referem-se aos valores dos argumentos do primeiro e do segundo parâmetro.
 }
 someFunction( 1,  2)
 ```
 
 ---
 
-# Functions
-Default Parameter Values
+# Funções
+Valores por omissão dos parâmetros
 ```kotlin
 println(greet( ))
-// Prints "Hello, John!"
+// Imprime "Olá, John!"
 println(greet( "Brian"))
-// Prints "Hello, Brian!"
+// Imprime "Olá, Brian!"
 
 fun greet(person : String = "John") : String {
-    val greeting = "Hello, " + person + "!"
+    val greeting = "Olá, " + person + "!"
     return greeting
 }
 ```
 
 ---
 
-# Function
+# Função
 
 ```kotlin
 var greet : (String)->String = { person ->
-    val greeting = "Hello, " + person + "!"
+    val greeting = "Olá, " + person + "!"
     greeting
 }
 
 fun greet(person : String = "John") : String {
-    val greeting = "Hello, " + person + "!"
+    val greeting = "Olá, " + person + "!"
     return greeting
 }
 ```
 
 ---
 
-# Functions multiple parts
+# Funções com múltiplas partes
 ```kotlin
 fun main(args: Array<String>) {
     greetAllv2(arrayListOf<String>("António", "Joaquim"))
@@ -762,13 +762,13 @@ fun main(args: Array<String>) {
 
 fun greetAll(vararg strings: String) {
     for ( string in strings){
-        println("Hello $string!")
+        println("Olá $string!")
     }
 }
 
 fun greetAllv2( strings: ArrayList<String>) {
     for ( string in strings){
-        println("Hello $string!")
+        println("Olá $string!")
     }
 }
 ```
@@ -894,7 +894,7 @@ A lógica de cálculo fica **separada** da gestão de estado.
 
 ---
 
-# Enumerations
+# Enumerações
 ```kotlin
 enum class Direction {
     NORTH, SOUTH, WEST, EAST
@@ -910,7 +910,7 @@ enum class Color(val rgb: Int) {
 ```
 
 ---
-# Enumerations
+# Enumerações
 
 ```kotlin
 fun main(args: Array<String>) {
@@ -919,54 +919,54 @@ fun main(args: Array<String>) {
 
     when(dir) {
         Direction.NORTH -> {
-            print("Where are we!")
+            print("Onde estamos!")
         }
         Direction.SOUTH -> {
-            print("Mauritania!")
+            print("Mauritânia!")
         }
         Direction.WEST -> {
-            print("Spanish!")
+            print("Espanha!")
         }
         Direction.EAST -> {
-            print("Sea!")
+            print("Mar!")
         }
     }
 }
 ```
 ---
-# Classes and Data Classes
+# Classes e Data Classes
 
 ---
 
 # Classes
 ```kotlin
 class SomeClass {
-// class definition goes here
+// definição da classe vai aqui
 }
 ```
 
 ---
-# Object Oriented Programming
+# Programação Orientada a Objectos
 
 #### Car 🚗
 - Propriedades
-    - Velocity
-    - Number of wheels
-    - Color
-    - Cabin Temperature
+    - Velocidade
+    - Número de rodas
+    - Cor
+    - Temperatura da cabine
 
-- Funcionalidades ou Métodos
-    - Accelerate
-    - Brake
-    - Turn On
+- Funcionalidades ou métodos
+    - Acelerar
+    - Travão
+    - Ligar
 
 ---
 
-# Object Oriented Programming
+# Programação Orientada a Objectos
 ```kotlin
 class Car {
 
-    // properties
+    // propriedades
     var velocity : Float = 0f
     var wheelsNumber : Int = 0
     var color : Color = Color.BLUE
@@ -978,7 +978,7 @@ class Car {
         this.color = color
     }
 
-    // functionality or methods
+    // funcionalidade ou métodos
     fun accelerate  () { velocity += 5 }
     fun brake       () { velocity -= 10 }
     fun turnOn      () { isMotorRunning = true }
@@ -988,22 +988,22 @@ class Car {
 ```
 ---
 
-# Class/object
+# Classe/objecto
 ```kotlin
 var myCar : Car = Car(4, Color.RED)
 var mySecondCar : Car = Car(4,  Color.GREEN)
 
 myCar.accelerate()
 myCar.accelerate()
-println("My car is running at ${myCar.velocity} Km/h")
+println("O meu carro circula a ${myCar.velocity} Km/h")
 
 mySecondCar.accelerate()
-println("My second car is running at ${mySecondCar.velocity} Km/h")
+println("O meu segundo carro circula a ${mySecondCar.velocity} Km/h")
 ```
 
 ---
 
-# inheritance
+# Herança
 ```kotlin
             Vehicle
                |
@@ -1017,32 +1017,32 @@ Car --- Plane --- Boat --- Moto
 ```
 
 ---
-# inheritance
+# Herança
 ```kotlin
 
 abstract class Vehicle {
 
-    // properties
+    // propriedades
     var velocity : Float = 0f
     var model : String = ""
 
     constructor(model:String){
         this.model = model
-        println("New vehicle was created with name $model")
+        println("Novo veículo criado com o nome $model")
     }
 
-    // functionality or methods
+    // funcionalidade ou métodos
     abstract fun accelerate ()
     abstract fun brake ()
 
     open fun showState(){
-        println("The $model is running at $velocity Km/h")
+        println("O $model circula a $velocity Km/h")
     }
 }
 ```
 
 ---
-# inheritance
+# Herança
 ```kotlin
 class Boat : Vehicle {
 
@@ -1057,18 +1057,18 @@ class Boat : Vehicle {
     }
 
     override fun showState() {
-        println("The Boat $model is running at $velocity Miles/h")
+        println("O barco $model circula a $velocity milhas/h")
     }
 }
 ```
 
 ---
-# inheritance
+# Herança
 ```kotlin
 
 class Car : Vehicle {
 
-    // properties
+    // propriedades
     var wheelsNumber : Int = 0
     var cabinTemperature : Float = 0f
 
@@ -1076,7 +1076,7 @@ class Car : Vehicle {
         wheelsNumber = wheels
     }
 
-    // functionality or methods
+    // funcionalidade ou métodos
     override fun accelerate () {
         velocity += 5
     }
@@ -1089,20 +1089,20 @@ class Car : Vehicle {
 ```
 
 ---
-# Access modifiers
+# Modificadores de acesso
 
-***private*** means visible inside this class only (including all its members).
-***protected*** is the same as private but is also visible in subclasses.
-***internal*** means that any client inside this module who sees the declaring class sees its internal members.
-***public*** means that any client who sees the declaring class sees its public members.
+***private*** significa visível apenas dentro desta classe (incluindo todos os seus membros).
+***protected*** é igual a private, mas também é visível nas subclasses.
+***internal*** significa que qualquer cliente dentro deste módulo que veja a classe declarante vê também os seus membros internal.
+***public*** significa que qualquer cliente que veja a classe declarante vê também os seus membros public.
 
 ---
 
-# Access modifiers
+# Modificadores de acesso
 ```kotlin
 abstract class Vehicle {
 
-    // properties
+    // propriedades
     protected var velocity : Float = 0f
     private var model : String = ""
 
@@ -1111,39 +1111,39 @@ abstract class Vehicle {
         hello()
     }
 
-    // functionality or methods
+    // funcionalidade ou métodos
     abstract fun accelerate ()
     abstract fun brake ()
 
     open fun showState(){
-        println("The $model is running at $velocity Km/h")
+        println("O $model circula a $velocity Km/h")
     }
 
     private fun hello(){
-        println("New vehicle was created with name $model")
+        println("Novo veículo criado com o nome $model")
     }
 }
 ```
 
 ---
 # abstract
-You can use abstract to declare a class if some method is abstract or it inherits from an abstract class
-An abstract class cannot be instantiated (you cannot create objects of an abstract class). However, you can inherit subclasses from them.
+Pode usar abstract para declarar uma classe se algum método for abstract ou se herdar de uma classe abstract.
+Uma classe abstract não pode ser instanciada (não se criam objectos de uma classe abstract). No entanto, pode herdar subclasses a partir delas.
 
 ---
 # override, open
-You can override a function if it's declared as abstract or open in the parent class
+Pode fazer override de uma função se esta estiver declarada como abstract ou open na classe pai
 
 ---
 
-# Encapsulation
+# Encapsulamento
 ```kotlin
 private var _cabinTemperature : Float = 0.0f
 
 var cabinTemperature : Float
 
 get() {
-    println("Someone is looking for the temperature in the cabin")
+    println("Alguém está a consultar a temperatura da cabine")
     return _cabinTemperature
 }
 
@@ -1159,17 +1159,17 @@ set(value) {
 
 ---
 
-# Initialization
+# Inicialização
 ```kotlin
 var mySecondCar : Car = Car(4,  "Citroen")
 vehicles.add(mySecondCar)
 mySecondCar.cabinTemperature = 100f
-println("Cabin temperature = ${mySecondCar.cabinTemperature}")
+println("Temperatura da cabine = ${mySecondCar.cabinTemperature}")
 ```
 
 ---
 
-# Initialization
+# Inicialização
 ```kotlin
 var vehicles = arrayListOf<Vehicle>()
 
@@ -1189,7 +1189,7 @@ for (vehicle in vehicles){
 ---
 
 # Interface
-It's like a class with only method signatures
+É como uma classe apenas com assinaturas de métodos
 ```kotlin
 interface Wheels {
     fun checkNumberOfWheels ()
@@ -1211,7 +1211,7 @@ class Moto : Vehicle, Wheels {
     override fun accelerate () { velocity += 8 }
     override fun brake      () { velocity -= 1 }
     override fun checkNumberOfWheels() {
-        println("This moto has $wheelsNumber wheels.")
+        println("Esta moto tem $wheelsNumber rodas.")
     }
 }
 ```
@@ -1273,12 +1273,12 @@ class Car : Vehicle, Wheels {
     }
 
 }
-println("50K costs ${Car.pricePerKm(50.0f)}€")
+println("50 km custam ${Car.pricePerKm(50.0f)}€")
 ```
 
 ---
 
-# extensions
+# Extensões
 ```kotlin
 fun Date.longDateString() : String  {
     val format = SimpleDateFormat("EEEE, dd MMMM yyyy - hh:mm:ss", Locale.getDefault())
@@ -1292,7 +1292,7 @@ fun main(args: Array<String>) {
 ```
 
 ---
-# Scope Functions
+# Funções de âmbito
 
 ---
 
@@ -1311,29 +1311,29 @@ Person("Alice", 20, "Amsterdam").let {
 # let
 ```kotlin
     val str: String? = "Hello"
-    //processNonNullString(str)       // compilation error: str can be null
+    //processNonNullString(str)       // erro de compilação: str pode ser null
     str?.let {
-        println("let() called on $it")
-        processNonNullString(it)      // OK: 'it' is not null inside '?.let { }'
+        println("let() chamado sobre $it")
+        processNonNullString(it)      // OK: 'it' não é null dentro de '?.let { }'
         it.length
     }
 ```
 
 ---
 
-# this or it
+# this ou it
 ```kotlin
 fun main() {
     val str = "Hello"
     // this
     str.run {   
-    println("The receiver string length: $length")
-    //println("The receiver string length: ${this.length}") // does the same
+    println("Comprimento da string receptora: $length")
+    //println("Comprimento da string receptora: ${this.length}") // faz o mesmo
 }
 
     // it
     str.let {
-        println("The receiver string's length is ${it.length}")
+        println("O comprimento da string receptora é ${it.length}")
     }
 }
 ```
@@ -1344,8 +1344,8 @@ fun main() {
 ```kotlin
 val numbers = mutableListOf("one", "two", "three")
 val firstAndLast = with(numbers) {
-    "The first element is ${first()}," +
-    " the last element is ${last()}"
+    "O primeiro elemento é ${first()}," +
+    " o último elemento é ${last()}"
 }
 println(firstAndLast)
 ```
@@ -1363,12 +1363,12 @@ println(adam)
 
 ---
 
-# let and run
+# let e run
 ```kotlin
 var str : String? =  null
 
 str?.let {
-    println("let() called on $it")
+    println("let() chamado sobre $it")
     processNonNullString(it)
     it.length
 }?: run {
@@ -1378,7 +1378,7 @@ str?.let {
 
 ---
 
-# Delegation
+# Delegação
 ```kotlin
 class Example {
     var p: String by Delegate()
@@ -1387,23 +1387,23 @@ import kotlin.reflect.KProperty
 
 class Delegate {
     operator fun getValue(thisRef: Any?, property: KProperty<*>): String {
-        return "$thisRef, thank you for delegating '${property.name}' to me!"
+        return "$thisRef, obrigado por me delegar '${property.name}'!"
     }
     
     operator fun setValue(thisRef: Any?, property: KProperty<*>, value: String) {
-        println("$value has been assigned to '${property.name}' in $thisRef.")
+        println("$value foi atribuído a '${property.name}' em $thisRef.")
     }
 }
 ```
 
 ---
-# Android Introduction
-Application Fundamentals
+# Introdução ao Android
+Fundamentos das aplicações
 
 ---
-# Goal
-Understand applications and their components
-Concepts:
+# Objectivo
+Compreender as aplicações e os seus componentes
+Conceitos:
 - activity,
 - service,
 - broadcast receiver,
@@ -1412,72 +1412,72 @@ Concepts:
 - Android Manifest
 
 ---
-# Android OS Structure
-![Android OS Structure](resources/architecture.jpg)
+# Estrutura do SO Android
+![Estrutura do SO Android](resources/architecture.jpg)
 
 ---
-# **[Android App Life Cycle ](https://developer.android.com/guide/components/activities/activity-lifecycle)** 
+# **[Ciclo de vida de uma App Android](https://developer.android.com/guide/components/activities/activity-lifecycle)** 
 
-![Android App Life Cycle](resources/activity_lifecycle.png)
-
----
-# Applications
-- Written in Java (it’s possible to write native code – will not cover that here)
-- Good separation (and corresponding security) from other applications:
--- Each application runs in its own process
--- Each process has its own separate VM
--- Each application is assigned a unique Linux user ID – by default files of that application are only visible to that application (can be explicitly exported)
+![Ciclo de vida de uma App Android](resources/activity_lifecycle.png)
 
 ---
-# Application Components
-- Activities – visual user interface focused on a single thing a user can do
-- Services – no visual interface – they run in the background
-- Broadcast Receivers – receive and react to broadcast announcements
-- Content Providers – allow data exchange between applications
+# Aplicações
+- Escritas em Java/Kotlin (é possível escrever código nativo — não será coberto aqui)
+- Boa separação (e respectiva segurança) face a outras aplicações:
+-- Cada aplicação corre no seu próprio processo
+-- Cada processo tem a sua própria VM separada
+-- A cada aplicação é atribuído um ID de utilizador Linux único — por omissão, os ficheiros dessa aplicação só são visíveis para ela (podem ser exportados explicitamente)
+
+---
+# Componentes de uma aplicação
+- Activities – interface visual focada numa única tarefa que o utilizador pode realizar
+- Services – sem interface visual — correm em segundo plano
+- Broadcast Receivers – recebem e reagem a anúncios broadcast
+- Content Providers – permitem a troca de dados entre aplicações
 
 ---
 # Activities
-- Basic component of most applications
-- Most applications have several activities that start each other as needed
-- Each is implemented as a subclass of the base Activity class
+- Componente básico da maioria das aplicações
+- A maioria das aplicações tem várias activities que se iniciam mutuamente conforme necessário
+- Cada uma é implementada como subclasse da classe base Activity
 
 ---
-# Activities – The View
-- Each activity has a default window to draw in (although it may prompt for dialogs or notifications)
-- The content of the window is a view or a group of views (derived from View or ViewGroup)
-- Example of views: buttons, text fields, scroll bars, menu items, check boxes, etc.
-- View(Group) made visible via Activity.setContentView() method.
+# Activities – A View
+- Cada activity tem uma janela por omissão onde desenha (embora possa mostrar diálogos ou notificações)
+- O conteúdo da janela é uma view ou um grupo de views (derivadas de View ou ViewGroup)
+- Exemplos de views: botões, campos de texto, barras de deslocamento, itens de menu, check boxes, etc.
+- View(Group) torna-se visível através do método Activity.setContentView().
 
 ---
 
 # Services
-Does not have a visual interface
-Runs in the background indefinitely
-Examples
-Network Downloads
-Playing Music
-TCP/UDP Server
-You can bind to an existing service and control its operation
+Não tem interface visual
+Corre em segundo plano indefinidamente
+Exemplos
+Downloads de rede
+Reprodução de música
+Servidor TCP/UDP
+Pode ligar-se (bind) a um serviço existente e controlar a sua operação
 
 ---
 
 # Broadcast Receivers
-Receive and react to broadcast announcements
-Extend the class BroadcastReceiver
-Examples of broadcasts:
-Low battery, power connected, shutdown, timezone changed, etc.
-Other applications can initiate broadcasts
+Recebem e reagem a anúncios broadcast
+Estendem a classe BroadcastReceiver
+Exemplos de broadcasts:
+Bateria fraca, alimentação ligada, encerramento, alteração do fuso horário, etc.
+Outras aplicações podem iniciar broadcasts
 
 ---
 # Content Providers
-Makes some of the application data available to other applications
-It’s the only way to transfer data between applications in Android (no shared files, shared memory, pipes, etc.)
-Extends the class ContentProvider;
-Other applications use a ContentResolver object to access the data provided via a ContentProvider
+Torna parte dos dados da aplicação disponíveis a outras aplicações
+É a única forma de transferir dados entre aplicações no Android (sem ficheiros partilhados, memória partilhada, pipes, etc.)
+Estende a classe ContentProvider;
+Outras aplicações usam um objecto ContentResolver para aceder aos dados fornecidos via ContentProvider
 
 ---
 # Android Manifest
-Its main purpose in life is to declare the components to the system
+O seu principal propósito é declarar os componentes junto do sistema
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
     <manifest . . . >
@@ -1545,7 +1545,7 @@ Fluxo:
 ```
 MainActivity.onCreate()
        ↓
-  TextView + LinearLayout   (objetos View em Kotlin)
+  TextView + LinearLayout   (objectos View em Kotlin)
        ↓
   setContentView(layout)    (Android desenha na janela)
        ↓
@@ -1691,7 +1691,7 @@ class MainActivity : AppCompatActivity() {
 ```
 
 ---
-# Activities – XML View
+# Activities – View em XML
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
@@ -1727,11 +1727,11 @@ class MainActivity : AppCompatActivity() {
 
 ---
 # Intents
-An intent is an abstract description of an operation to be performed. It can be used with startActivity to launch an Activity, broadcastIntent to send it to any interested BroadcastReceiver components, and startService(Intent) or bindService(Intent, ServiceConnection, int) to communicate with a background Service.
+Um Intent é uma descrição abstracta de uma operação a realizar. Pode ser usado com startActivity para lançar uma Activity, broadcastIntent para o enviar a quaisquer componentes BroadcastReceiver interessados, e startService(Intent) ou bindService(Intent, ServiceConnection, int) para comunicar com um Service em segundo plano.
 
 ---
 
-# Intent example
+# Exemplo de Intent
 ```kotlin
 val intentShare = Intent(Intent.ACTION_SEND)
 intentShare.setType("text/plain")
@@ -1742,7 +1742,7 @@ startActivity(Intent.createChooser(intentShare,"Partilhar"))
 
 ---
 
-# Intent example
+# Exemplo de Intent
 ```kotlin
 val callIntent = Intent(Intent.ACTION_CALL)
 callIntent.data = Uri.parse("tel:" + "+351800253333")
@@ -1752,7 +1752,7 @@ startActivity(callIntent)
 ---
 
 # Intents
-// First  activity
+// Primeira activity
 
 ```kotlin
 val resultLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -1777,7 +1777,7 @@ resultLauncher.launch(intent)
 ---
 
 # Intents
-// Second activity
+// Segunda activity
 
 ```kotlin
 override fun onCreate(savedInstanceState: Bundle?) {
@@ -1912,7 +1912,7 @@ class HelloService : Service() {
     }
 
     override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
-        Toast.makeText(this, "service starting", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "serviço a iniciar", Toast.LENGTH_SHORT).show()
         serviceHandler?.obtainMessage()?.also { msg ->
             msg.arg1 = startId
             serviceHandler?.sendMessage(msg)
@@ -1921,7 +1921,7 @@ class HelloService : Service() {
     }
 
     override fun onDestroy() {
-        Toast.makeText(this, "service done", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "serviço concluído", Toast.LENGTH_SHORT).show()
     }
 }
 ```
@@ -2099,7 +2099,7 @@ Equivalente ao `Button` Android — área clicável com texto:
 @Composable
 fun MyButton() {
     Button(
-        onClick = { println("Button clicked!") }
+        onClick = { println("Botão clicado!") }
     ) {
         Text("Click me")
     }
