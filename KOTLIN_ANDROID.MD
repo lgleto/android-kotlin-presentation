@@ -1292,7 +1292,7 @@ fun main(args: Array<String>) {
 ```
 
 ---
-# Funções de âmbito
+# Funções de Scope
 
 ---
 
@@ -3978,25 +3978,25 @@ Na **ShoppingList**, a estrutura simplificada:
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│              Presentation (UI)                       │
-│   HomeView · LoginView · ProductsView               │
+│              Presentation (UI)                      │
+│   HomeView · LoginView · KartView · AddKartView     │
 └────────────────────────┬────────────────────────────┘
                          │ observa estado / chama métodos
                          ▼
 ┌─────────────────────────────────────────────────────┐
-│              ViewModel                               │
-│   HomeViewModel · LoginViewModel                    │
+│              ViewModel                              │
+│   HomeViewModel · LoginViewModel · KartViewModel    │
 └────────────────────────┬────────────────────────────┘
-                         │ usa Repository (interface/concrete)
+                         │ usa Repository
                          ▼
 ┌─────────────────────────────────────────────────────┐
-│              Repository (Data)                       │
-│   CartRepository                                    │
+│              Repository (Data)                      │
+│   KartRepository · ProductRepository · LoginRepository │
 └────────────────────────┬────────────────────────────┘
-                         │ acede Firebase / Room / API
+                         │ acede Firebase
                          ▼
 ┌─────────────────────────────────────────────────────┐
-│              Data Source                             │
+│              Data Source                            │
 │   Firestore · Firebase Auth                         │
 └─────────────────────────────────────────────────────┘
 ```
@@ -4008,21 +4008,25 @@ A UI **nunca** chama Firestore directamente.
 # ShoppingList — estrutura de pastas
 
 ```
-ipca.example.shoppinglist/
+upca.example.shoppinglist/
 ├── ShoppingListApp.kt          @HiltAndroidApp
-├── AppModule.kt                módulo Hilt (provides)
-├── MainActivity.kt             @AndroidEntryPoint
+├── AppModule.kt                módulo Hilt (@Provides)
+├── MainActivity.kt             @AndroidEntryPoint + Screen
 ├── models/
-│   ├── Cart.kt
-│   └── Product.kt
-├── repository/
-│   ├── CartRepository.kt
+│   ├── Kart.kt
+│   ├── Product.kt
+│   └── User.kt
+├── repositories/
+│   ├── KartRepository.kt
+│   ├── ProductRepository.kt
+│   ├── LoginRepository.kt
 │   ├── ResultWrapper.kt
 │   └── RepositoryHelpers.kt
 └── ui/
-    ├── home/    HomeView + HomeViewModel
-    ├── login/   LoginView + LoginViewModel
-    └── products/ ProductsView + ProductsViewModel
+    ├── home/         HomeView + HomeViewModel
+    │   └── kart/     KartView · AddKartView · AddProductView
+    ├── login/        LoginView + LoginViewModel
+    └── components/   MyTopBar
 ```
 
 Separação clara: **UI**, **lógica**, **dados**.
@@ -4040,35 +4044,60 @@ Separação clara: **UI**, **lógica**, **dados**.
 **Com** — ViewModel usa Repository:
 
 ```
-  HomeViewModel  ──►  CartRepository  ──►  FirebaseFirestore
+  HomeViewModel  ──►  KartRepository  ──►  FirebaseFirestore
 ```
 
 Benefícios:
-- Trocar Firebase por Room **sem alterar** o ViewModel
+- Trocar Firestore por Room **sem alterar** o ViewModel
 - Testar ViewModel com **Repository fake**
 - Código reutilizável e legível
 
 ---
 
-# Repository — CartRepository
+# Model — Kart
+
+```kotlin
+data class Kart(
+    var id: String? = null,
+    var name: String? = null,
+    var userIds: List<String>? = null,
+)
+```
+
+Firestore:
+
+```
+karts/{kartId}
+  ├── name
+  ├── userIds: [uid1, uid2]
+  └── products/          ← subcollection
+        └── {productId}
+```
+
+---
+
+# Repository — KartRepository
 
 Encapsula **como** obter e guardar dados:
 
 ```kotlin
-class CartRepository @Inject constructor(
+class KartRepository @Inject constructor(
     private val db: FirebaseFirestore
 ) {
-    fun fetchCarts(): Flow<ResultWrapper<List<Cart>>> = flow {
+    fun fetch(): Flow<ResultWrapper<List<Kart>>> = flow {
         emit(ResultWrapper.Loading())
-        val query = db.collection("carts")
-            .whereArrayContains("owners", Firebase.auth.currentUser?.uid!!)
-        query.snapshotFlow().collect { snapshot ->
-            val carts = /* parse documents */
-            emit(ResultWrapper.Success(carts))
+        val result = db.collection("karts")
+            .whereArrayContains("userIds", Firebase.auth.currentUser?.uid!!)
+            .get()
+            .await()
+
+        val karts = result.documents.mapNotNull { doc ->
+            doc.toObject(Kart::class.java)?.also { it.id = doc.id }
         }
+        emit(ResultWrapper.Success(karts))
     }.flowOn(Dispatchers.IO)
 
-    fun createCart(cart: Cart): Flow<ResultWrapper<Unit>> = flow { /* ... */ }
+    fun add(kart: Kart): Flow<ResultWrapper<Unit>> = flow { /* ... */ }
 }
 ```
 
@@ -4079,24 +4108,17 @@ O ViewModel **não sabe** que os dados vêm do Firestore.
 # ResultWrapper — estados uniformes
 
 ```kotlin
-sealed class ResultWrapper<T>(val data: T? = null, val message: String? = null) {
+sealed class ResultWrapper<T>(
+    val data: T? = null,
+    val message: String? = null
+) {
     class Success<T>(data: T) : ResultWrapper<T>(data)
     class Error<T>(message: String, data: T? = null) : ResultWrapper<T>(data, message)
     class Loading<T>(data: T? = null) : ResultWrapper<T>(data)
 }
 ```
 
-O ViewModel trata todos os resultados da mesma forma:
-
-```kotlin
-cartRepository.fetchCarts().onEach { result ->
-    when (result) {
-        is ResultWrapper.Success -> uiState.value = uiState.value.copy(carts = result.data ?: emptyList())
-        is ResultWrapper.Loading -> uiState.value = uiState.value.copy(isLoading = true)
-        is ResultWrapper.Error   -> uiState.value = uiState.value.copy(error = result.message)
-    }
-}.launchIn(viewModelScope)
-```
+O ViewModel trata **todos** os repositórios da mesma forma — Loading / Success / Error.
 
 ---
 
@@ -4105,26 +4127,108 @@ cartRepository.fetchCarts().onEach { result ->
 ```kotlin
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    val cartRepository: CartRepository   // injetado pelo Hilt
+    val kartRepository: KartRepository   // injetado pelo Hilt
 ) : ViewModel() {
 
-    var uiState = mutableStateOf(HomeViewState())
-        private set
+    private val _uiState = MutableStateFlow(HomeViewState())
+    val uiState: StateFlow<HomeViewState> = _uiState.asStateFlow()
 
-    fun fetchCarts() {
-        cartRepository.fetchCarts().onEach { /* when(result) */ }
-            .launchIn(viewModelScope)
-    }
-
-    fun createCart() {
-        val cart = Cart(name = "New cart ...", owners = listOf(uid))
-        cartRepository.createCart(cart).onEach { /* when(result) */ }
-            .launchIn(viewModelScope)
+    fun fetchKarts() {
+        kartRepository.fetch().onEach { result ->
+            when (result) {
+                is ResultWrapper.Loading ->
+                    _uiState.value = _uiState.value.copy(isLoading = true)
+                is ResultWrapper.Success ->
+                    _uiState.value = _uiState.value.copy(
+                        karts = result.data ?: emptyList(),
+                        isLoading = false
+                    )
+                is ResultWrapper.Error ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = result.message
+                    )
+            }
+        }.launchIn(viewModelScope)
     }
 }
 ```
 
-`@Inject constructor` — Hilt **fornece** o `CartRepository` automaticamente.
+`_uiState` privado · `uiState` público (read-only).
+
+---
+
+# HomeView — observar o estado
+
+```kotlin
+@Composable
+fun HomeView(navController: NavController) {
+    val viewModel: HomeViewModel = hiltViewModel()
+    val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.fetchKarts()
+    }
+
+    when {
+        uiState.isLoading -> Text("Loading karts...")
+        uiState.karts.isEmpty() -> Text("No karts found!")
+        else -> LazyColumn {
+            items(uiState.karts) { kart ->
+                Text(kart.name ?: "")
+            }
+        }
+    }
+}
+```
+
+A View **só observa** e **dispara eventos** — não conhece Firestore.
+
+---
+
+# LoginRepository — Auth + Firestore
+
+```kotlin
+class LoginRepository @Inject constructor(
+    private val auth: FirebaseAuth,
+    private val db: FirebaseFirestore
+) {
+    fun login(email: String, password: String): Flow<ResultWrapper<Unit>> = flow {
+        emit(ResultWrapper.Loading())
+        auth.signInWithEmailAndPassword(email, password).await()
+
+        val user = auth.currentUser
+        db.collection("users")
+            .document(user?.uid!!)
+            .set(User(name = user.displayName, email = user.email, id = user.uid))
+            .await()
+
+        emit(ResultWrapper.Success(Unit))
+    }.flowOn(Dispatchers.IO)
+}
+```
+
+Auth **e** persistência do perfil ficam no Repository — o `LoginViewModel` só trata `ResultWrapper`.
+
+---
+
+# Rotas tipadas — sealed class Screen
+
+```kotlin
+sealed class Screen(val route: String) {
+    object Home : Screen("home")
+    object Login : Screen("login")
+    object AddKart : Screen("add_kart")
+    object Kart : Screen("kart/{kartId}")
+    object AddProduct : Screen("add_product/{kartId}")
+}
+```
+
+```kotlin
+navController.navigate(Screen.Kart.route.replace("{kartId}", kart.id!!))
+```
+
+Evita typos e facilita refactoring — melhor do que strings soltas.
 
 ---
 
@@ -4133,9 +4237,9 @@ class HomeViewModel @Inject constructor(
 **Injeção de Dependências (DI)** — o framework **cria e liga** objectos por nós:
 
 ```
-  Sem DI:  ViewModel cria CartRepository cria FirebaseFirestore
-  Com DI:  Hilt injecta CartRepository no ViewModel
-           Hilt injecta FirebaseFirestore no CartRepository
+  Sem DI:  ViewModel cria KartRepository cria FirebaseFirestore
+  Com DI:  Hilt injecta KartRepository no ViewModel
+           Hilt injecta FirebaseFirestore no KartRepository
 ```
 
 **Dagger Hilt** — DI oficial para Android, integrado com:
@@ -4155,8 +4259,8 @@ plugins {
 }
 
 dependencies {
-    implementation("com.google.dagger:hilt-android:2.57.2")
-    ksp("com.google.dagger:hilt-android-compiler:2.57.2")
+    implementation("com.google.dagger:hilt-android:2.60.1")
+    ksp("com.google.dagger:hilt-android-compiler:2.60.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.3.0")
 }
 ```
@@ -4195,7 +4299,8 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun firestore(): FirebaseFirestore = Firebase.firestore
+    fun firestore(): FirebaseFirestore =
+        FirebaseFirestore.getInstance()
 
     @Provides
     @Singleton
@@ -4209,7 +4314,9 @@ object AppModule {
      ├── @Provides firestore()  ──►  FirebaseFirestore
      └── @Provides auth()       ──►  FirebaseAuth
               │
-              └── injectado em CartRepository(db)
+              ├── KartRepository(db)
+              ├── ProductRepository(db)
+              └── LoginRepository(auth, db)
 ```
 
 ---
@@ -4219,7 +4326,7 @@ object AppModule {
 Classes com `@Inject constructor` são criadas pelo Hilt:
 
 ```kotlin
-class CartRepository @Inject constructor(
+class KartRepository @Inject constructor(
     private val db: FirebaseFirestore   // vem do AppModule
 )
 ```
@@ -4227,12 +4334,12 @@ class CartRepository @Inject constructor(
 Hilt resolve a cadeia:
 
 ```
-  HomeViewModel precisa de CartRepository
-       └── CartRepository precisa de FirebaseFirestore
+  HomeViewModel precisa de KartRepository
+       └── KartRepository precisa de FirebaseFirestore
               └── AppModule.firestore() fornece FirebaseFirestore
 ```
 
-Não escrevemos `CartRepository(Firebase.firestore)` manualmente.
+Não escrevemos `KartRepository(FirebaseFirestore.getInstance())` manualmente.
 
 ---
 
@@ -4243,7 +4350,7 @@ Não escrevemos `CartRepository(Firebase.firestore)` manualmente.
 ```kotlin
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    val cartRepository: CartRepository
+    val kartRepository: KartRepository
 ) : ViewModel()
 ```
 
@@ -4253,10 +4360,9 @@ class HomeViewModel @Inject constructor(
 @Composable
 fun HomeView(navController: NavController) {
     val viewModel: HomeViewModel = hiltViewModel()
-    val uiState by viewModel.uiState
+    val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) { viewModel.fetchCarts() }
-    // UI...
+    LaunchedEffect(Unit) { viewModel.fetchKarts() }
 }
 ```
 
@@ -4273,12 +4379,12 @@ Activities e Fragments que usam injecção precisam da anotação:
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { /* NavHost com HomeView, LoginView, ... */ }
+        setContent {
+            // Scaffold + MyTopBar + NavHost(Screen.Home, Screen.Login, ...)
+        }
     }
 }
 ```
-
-Resumo das anotações Hilt:
 
 | Anotação | Onde | Função |
 |----------|------|--------|
@@ -4294,18 +4400,18 @@ Resumo das anotações Hilt:
 
 ```
   HomeView
-     │  hiltViewModel()
+     │  hiltViewModel() + collectAsState()
      ▼
-  HomeViewModel  (@HiltViewModel + @Inject CartRepository)
-     │  fetchCarts()
+  HomeViewModel  (@HiltViewModel + @Inject KartRepository)
+     │  fetchKarts()
      ▼
-  CartRepository  (@Inject FirebaseFirestore)
-     │  snapshotFlow()
+  KartRepository  (@Inject FirebaseFirestore)
+     │  collection("karts").whereArrayContains(...).get()
      ▼
   Firestore (cloud)
      │
-     ▼  ResultWrapper<List<Cart>>
-  HomeViewModel  →  uiState  →  HomeView recomposes
+     ▼  ResultWrapper<List<Kart>>
+  HomeViewModel  →  _uiState  →  HomeView recomposes
 ```
 
 Hilt gere toda a **criação de objectos** — nós definimos apenas **quem precisa de quem**.
@@ -4316,15 +4422,16 @@ Hilt gere toda a **criação de objectos** — nós definimos apenas **quem prec
 
 | Camada | ShoppingList | Responsabilidade |
 |--------|-------------|------------------|
-| **View** | `HomeView` | UI Compose, eventos |
-| **ViewModel** | `HomeViewModel` | estado, chama Repository |
-| **Repository** | `CartRepository` | fonte de dados, mapeamento |
-| **Model** | `Cart`, `Product` | classes de dados |
-| **DI (Hilt)** | `AppModule` | liga dependências |
+| **View** | `HomeView`, `LoginView`, `KartView` | UI Compose, eventos |
+| **ViewModel** | `HomeViewModel`, `LoginViewModel` | estado (`StateFlow`), chama Repository |
+| **Repository** | `KartRepository`, `ProductRepository`, `LoginRepository` | fonte de dados, mapeamento |
+| **Model** | `Kart`, `Product`, `User` | classes de dados |
+| **DI (Hilt)** | `AppModule` | liga Auth + Firestore |
 
 Princípios:
 - **Single Responsibility** — cada classe uma função
 - **Dependency Inversion** — ViewModel depende de Repository, não de Firebase
+- **SSOT** — o Repository é a porta única para os dados
 - **Testabilidade** — injectar mocks via Hilt em testes
 
 Próximo passo: **Use Cases** (camada Domain) para lógica de negócio mais complexa.
